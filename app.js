@@ -18,7 +18,8 @@ const state = {
   visible: 24,
   favourites: new Set(JSON.parse(localStorage.getItem("bilingual-subject-favourites") || "[]")),
   composing: false,
-  loaded: false
+  loaded: false,
+  failedSubjects: []
 };
 
 const el = {
@@ -81,9 +82,11 @@ function parseCSV(text) {
 
 async function loadData() {
   setLoading(true);
+  state.failedSubjects = [];
   try {
-    const groups = await Promise.all(SUBJECTS.filter(subject => subject.file).map(async subject => {
-      const response = await fetch(subject.file, { cache: "no-cache" });
+    const subjectsWithData = SUBJECTS.filter(subject => subject.file);
+    const results = await Promise.allSettled(subjectsWithData.map(async subject => {
+      const response = await fetch(new URL(subject.file, document.baseURI), { cache: "no-cache" });
       if (!response.ok) throw new Error(`${subject.file}: ${response.status}`);
       const text = await response.text();
       return parseCSV(text)
@@ -99,11 +102,21 @@ async function loadData() {
           sentenceZh: row["sentence c"]
         }));
     }));
+
+    const groups = results.filter(result => result.status === "fulfilled").map(result => result.value);
+    state.failedSubjects = results
+      .map((result, index) => result.status === "rejected" ? subjectsWithData[index] : null)
+      .filter(Boolean);
+    if (!groups.length) throw new Error("No subject data could be loaded");
+
     state.terms = groups.flat();
     state.loaded = true;
     readURL();
     setLoading(false);
     render();
+    if (state.failedSubjects.length) {
+      showToast(`已載入可用資料；${state.failedSubjects.map(subject => subject.zh).join("、")}待重新載入`);
+    }
   } catch (error) {
     console.error(error);
     setLoading(false);
@@ -176,7 +189,7 @@ function renderSubjects() {
   el.subjectList.innerHTML = SUBJECTS.map(subject => {
     const count = subject.id === "all" ? state.terms.length : state.terms.filter(term => term.subjectId === subject.id).length;
     return `<button class="subject-button" type="button" data-subject="${subject.id}" aria-pressed="${state.subject === subject.id}" style="--subject-color:${subject.color}">
-      <span class="subject-swatch" aria-hidden="true"></span>
+      <span class="subject-code" aria-hidden="true">${subject.short}</span>
       <span class="subject-name"><strong>${subject.zh}</strong><small>${subject.en}</small></span>
       <span class="subject-count">${count}</span>
     </button>`;
@@ -185,11 +198,12 @@ function renderSubjects() {
 
 function renderHeading(count) {
   const subject = SUBJECTS.find(item => item.id === state.subject) || SUBJECTS[0];
+  const failedNote = state.failedSubjects.length ? ` · ${state.failedSubjects.length} 科待重試` : "";
   el.activeKicker.textContent = state.savedOnly ? "SAVED COLLECTION" : `${subject.short} · SUBJECT INDEX`;
   el.activeTitle.innerHTML = state.savedOnly
     ? `我的收藏 <span>Saved collection</span>`
     : `${subject.zh} <span>${subject.en}</span>`;
-  el.resultMeta.textContent = `${count.toLocaleString("zh-TW")} 筆結果`;
+  el.resultMeta.textContent = `${count.toLocaleString("zh-TW")} 筆結果${failedNote}`;
 }
 
 function termCard(term) {

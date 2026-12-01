@@ -8,7 +8,7 @@ A single bilingual subject atlas for secondary-school learners and teachers. The
 
 **Concept:** Saturn learning console. This page is the destination behind the existing “Bi-lingual Subjects / Saturn” planet on Teacher Shirley's space-themed home screen. It should feel like opening one focused learning console, not entering another marketing landing page.
 
-**Signature:** The subject switcher is a compact orbit of nine glowing planets. Selecting a planet changes the catalogue in place; it never opens a separate subject page.
+**Signature:** Saturn appears once as the first-level destination identity. Inside the page, the subject switcher is a compact, flat index strip with editorial colour rules and subject codes—never another set of planets. Selecting a subject changes the catalogue in place; it never opens a separate subject page.
 
 **Palette:**
 
@@ -22,7 +22,7 @@ A single bilingual subject atlas for secondary-school learners and teachers. The
 
 **Typography:** Bricolage Grotesque for controls and English display text; Noto Serif TC for Chinese display text and meanings. Both have intentional fallbacks for offline rendering.
 
-**Layout:** Compact 150px mission strip → subject-planet switcher → searchable catalogue. The two deep-dive tools live beside search as small utilities, not a separate promotional section. Mobile turns the planet switcher into a horizontal scroller and keeps content immediately below it.
+**Layout:** Compact 150px mission strip → flat subject index → searchable catalogue. The two deep-dive tools live beside search as small utilities, not a separate promotional section. Mobile turns the subject index into a horizontal scroller and keeps content immediately below it.
 
 ## Interaction contract
 
