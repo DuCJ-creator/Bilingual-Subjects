@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="跨生物、化學、物理、數學、人文與語文的中英雙語學科詞彙圖鑑。">
+  <meta name="theme-color" content="#eef2f0">
+  <title>Bi·lingual Subjects｜雙語學科圖鑑</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#catalogue">跳至學科內容</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Bi-lingual Subjects 首頁">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>BI·LINGUAL <b>SUBJECTS</b></span>
+    </a>
+    <button class="saved-jump" id="savedJump" type="button" aria-pressed="false" onclick="void 0">
+      <span aria-hidden="true">✦</span> 已收藏 <strong id="savedCount">0</strong>
+    </button>
+  </header>
+
+  <main>
+    <section class="mission-strip reveal" aria-labelledby="hero-title">
+      <div class="saturn-mark" aria-hidden="true"><span></span></div>
+      <div class="mission-copy">
+        <p>SATURN · SUBJECT ATLAS</p>
+        <h1 id="hero-title">Bi-lingual Subjects <span>雙語學科</span></h1>
+        <p class="mission-note">所有學科都在這一頁切換，不再開啟個別網頁。</p>
+      </div>
+    </section>
+
+    <section class="catalogue" id="catalogue" aria-labelledby="catalogue-title">
+      <div class="atlas-shell reveal">
+        <aside class="subject-rail" aria-label="選擇學科">
+          <div class="rail-heading">
+            <span id="catalogue-title">選擇學科 · CHOOSE A FIELD</span>
+            <small id="resultMeta">資料載入中</small>
+          </div>
+          <div id="subjectList" class="subject-list"></div>
+        </aside>
+
+        <div class="atlas-panel">
+          <div class="panel-tools">
+            <div>
+              <p id="activeKicker">ALL DISCIPLINES</p>
+              <h3 id="activeTitle">全部學科 <span>All subjects</span></h3>
+            </div>
+            <div class="tool-cluster">
+              <div class="search-box">
+                <span class="search-icon" aria-hidden="true"></span>
+                <label class="sr-only" for="searchInput">搜尋雙語學科詞彙</label>
+                <input id="searchInput" type="search" placeholder="搜尋 term、中文或例句…" autocomplete="off">
+                <button id="clearSearch" type="button" aria-label="清除搜尋" onclick="void 0" hidden>×</button>
+                <kbd>⌘ K</kbd>
+              </div>
+              <div class="quick-labs" id="labs" aria-label="互動工具">
+                <button type="button" data-lab="periodic.html" data-title="互動元素週期表" onclick="void 0">元素週期表 <span aria-hidden="true">↗</span></button>
+                <button type="button" data-lab="taxonomy.html" data-title="生物分類探索器" onclick="void 0">生物分類 <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-card loading-state" id="loadingState" role="status">
+            <span class="loader" aria-hidden="true"></span>
+            <div><strong>正在整理學科圖鑑</strong><p>Loading the bilingual atlas…</p></div>
+          </div>
+          <div class="state-card error-state" id="errorState" role="alert" hidden>
+            <span aria-hidden="true">!</span>
+            <div><strong>資料暫時無法讀取</strong><p>請透過網站伺服器開啟本頁，或重新整理後再試一次。</p></div>
+            <button id="retryButton" type="button" onclick="void 0">重新載入</button>
+          </div>
+          <div class="state-card empty-state" id="emptyState" hidden>
+            <span aria-hidden="true">⌁</span>
+            <div><strong>找不到相符內容</strong><p>換一個中英文關鍵字，或清除搜尋條件。</p></div>
+            <button id="resetButton" type="button" onclick="void 0">清除條件</button>
+          </div>
+
+          <div class="term-grid" id="termGrid" aria-live="polite"></div>
+          <div class="load-more-wrap" id="loadMoreWrap" hidden>
+            <button class="load-more" id="loadMore" type="button" onclick="void 0">
+              顯示更多 <span aria-hidden="true">↓</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p><span>BI·LINGUAL SUBJECTS</span> — Learn the language. Enter the field.</p>
+    <p>Designed for bilingual learning · 雙語學習圖鑑</p>
+  </footer>
+
+  <dialog class="lab-dialog" id="labDialog" aria-labelledby="labDialogTitle">
+    <div class="dialog-bar">
+      <div><span>INTERACTIVE LAB</span><strong id="labDialogTitle">學習模組</strong></div>
+      <button id="closeLab" type="button" aria-label="關閉學習模組" onclick="void 0">×</button>
+    </div>
+    <iframe id="labFrame" title="互動學習模組"></iframe>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

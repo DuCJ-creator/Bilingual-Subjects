@@ -1,0 +1,8 @@
+{
+  "profile": "content-site",
+  "sourceRoots": ["."],
+  "locale": "zh-Hant",
+  "ownership": {
+    "Select/Listbox": "native"
+  }
+}
