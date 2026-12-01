@@ -2,13 +2,13 @@
 
 ## Product intent
 
-A single bilingual subject atlas for secondary-school learners and teachers. The page's one job is to make cross-disciplinary terminology easy to browse, search, hear, and save without jumping between separate subject pages.
+A single Saturn portal for secondary-school learners and teachers. Its job is to keep eight complete bilingual subject studios under one URL while preserving each studio's original visual identity, subject-specific tools, search, flashcards, audio, and saved items.
 
 ## Visual direction
 
-**Concept:** Saturn learning console. This page is the destination behind the existing “Bi-lingual Subjects / Saturn” planet on Teacher Shirley's space-themed home screen. It should feel like opening one focused learning console, not entering another marketing landing page.
+**Concept:** Saturn learning portal. This page is the destination behind the existing “Bi-lingual Subjects / Saturn” planet on Teacher Shirley's space-themed home screen. Saturn owns only the first-level portal identity; each selected discipline opens into its own established design world.
 
-**Signature:** Saturn appears once as the first-level destination identity. Inside the page, the subject switcher is a compact, flat index strip with editorial colour rules and subject codes—never another set of planets. Selecting a subject changes the catalogue in place; it never opens a separate subject page.
+**Signature:** Saturn appears once as the first-level destination identity. Inside the page, a compact flat index strip switches a single content stage among eight original subject studios—DNA and taxonomy for Biology, laboratory and periodic-table tools for Chemistry, concept branches for Mathematics, the literary atelier for Language Arts, and the corresponding native worlds for the other disciplines.
 
 **Palette:**
 
@@ -22,19 +22,18 @@ A single bilingual subject atlas for secondary-school learners and teachers. The
 
 **Typography:** Bricolage Grotesque for controls and English display text; Noto Serif TC for Chinese display text and meanings. Both have intentional fallbacks for offline rendering.
 
-**Layout:** Compact 150px mission strip → flat subject index → searchable catalogue. The two deep-dive tools live beside search as small utilities, not a separate promotional section. Mobile turns the subject index into a horizontal scroller and keeps content immediately below it.
+**Layout:** Compact mission strip → flat subject index → one seamless subject stage. The selected studio is shown within the same portal and URL; mobile turns the subject index into a horizontal scroller and keeps the active studio immediately below it.
 
 ## Interaction contract
 
-- Search covers English terms, Chinese meanings, category labels, and both example sentences.
-- Search is IME-safe, debounced, clearable, and reflected in the URL.
-- Subject selection, saved-only state, and search state are restorable from the URL.
-- Favourites persist locally in the browser.
-- Term pronunciation uses the browser's English speech synthesis.
-- Results use explicit “Show more” pagination rather than infinite scrolling.
-- Loading, error, empty, and no-result states preserve the content panel's footprint.
-- Motion is transform/opacity only and respects reduced-motion preferences.
+- Subject selection is reflected in the portal URL and supports browser Back/Forward.
+- Arrow keys, Home, and End move through the subject tablist using the expected tab keyboard model.
+- The active studio loads in the same content stage; users never need to open eight separate browser pages.
+- Each original studio continues to own its subject-specific search, favourites, flashcards, audio, category navigation, and specialist tools.
+- Loading and error states preserve the subject stage's footprint and provide a bounded retry.
+- The same-origin stage expands to the active studio's content height so the portal keeps one document-scrolling experience.
+- Motion respects reduced-motion preferences.
 
 ## Runtime token ownership
 
-All normative visual tokens live in `:root` in `styles.css`; this document describes intent and stable values. Subject colours are declared once in `SUBJECTS` in `app.js` because they are also data used by rendering.
+Portal-level visual tokens live in `:root` in `styles.css`; this document describes intent and stable values. Subject index colours are declared once in `SUBJECTS` in `app.js` because they are navigation data. Each preserved subject HTML file owns its established internal design tokens and interactions.

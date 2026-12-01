@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Shirley's Bilingual Humanities | 人文雙語學堂</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f7f3eb;
+            background-image: radial-gradient(circle at 10% 20%, rgba(200, 180, 150, 0.08) 0%, rgba(160, 130, 100, 0.03) 100%);
+            color: #3a2c1f;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        #humanitiesCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.25; }
+        .container { position: relative; z-index: 2; max-width: 1400px; margin: 0 auto; padding: 1.8rem 2rem 3rem; }
+        .hero { text-align: center; margin-bottom: 2rem; }
+        .hero h1 { font-size: 3rem; font-weight: 500; font-family: 'Cormorant Garamond', serif; color: #6b4c3a; }
+        .hero h1 i { color: #b87c5a; font-size: 2.5rem; margin: 0 0.5rem; }
+        .hero p { font-size: 0.95rem; color: #8b6b55; margin-top: 0.5rem; font-style: italic; }
+        .hero .stats { margin-top: 0.5rem; font-size: 0.8rem; color: #b89a7a; }
+        .search-global { max-width: 550px; margin: 0 auto 2rem auto; display: flex; gap: 10px; background: #fffef8; border-radius: 50px; padding: 0.2rem 0.2rem 0.2rem 1.5rem; border: 1px solid #d4c4b0; }
+        .search-global input { flex: 1; background: transparent; border: none; padding: 0.8rem 0; font-size: 0.9rem; color: #3a2c1f; outline: none; }
+        .search-global input::placeholder { color: #c4b5a0; }
+        .search-global button { background: #d4b898; border: none; border-radius: 50px; padding: 0 1.5rem; color: #3a2c1f; font-weight: 500; cursor: pointer; transition: 0.2s; }
+        .search-global button:hover { background: #c4a47a; transform: scale(0.96); }
+        .search-clear { background: none; border: none; color: #b8a48c; cursor: pointer; padding: 0 10px; font-size: 1rem; }
+        .search-clear:hover { color: #c97e5a; }
+        .strands-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin-bottom: 2rem; }
+        .strand-btn { background: #fffef5; border: 1px solid #d9caba; padding: 0.6rem 1.5rem; border-radius: 40px; font-weight: 500; font-size: 0.85rem; cursor: pointer; color: #6b4c3a; display: flex; align-items: center; gap: 8px; transition: all 0.2s; }
+        .strand-btn.active { background: #d4b898; color: #2c1f12; border-color: #c4a47a; }
+        .content-panel { background: rgba(255, 252, 245, 0.88); backdrop-filter: blur(8px); border-radius: 1.8rem; padding: 1.6rem; border: 1px solid #e8dfd0; }
+        .starred-section { margin-bottom: 1.8rem; }
+        .starred-header { display: flex; justify-content: space-between; border-bottom: 1px solid #e2d5c4; padding-bottom: 0.5rem; margin-bottom: 0.8rem; }
+        .starred-header h3 { color: #6b4c3a; font-weight: 500; }
+        .star-badge { background: #efe3d4; padding: 0.2rem 0.8rem; border-radius: 30px; font-size: 0.7rem; color: #8b6b55; }
+        .starred-list { display: flex; flex-wrap: wrap; gap: 8px; background: #faf6ef; border-radius: 1rem; padding: 0.6rem; min-height: 55px; }
+        .starred-word { background: #e8dccc; padding: 4px 12px; border-radius: 24px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: #5a3e2e; }
+        .controls-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem; }
+        .mode-toggle { display: flex; gap: 10px; }
+        .mode-btn { background: #f4ede4; border: 1px solid #d9caba; padding: 6px 18px; border-radius: 40px; cursor: pointer; font-size: 0.8rem; color: #6b4c3a; transition: 0.2s; }
+        .mode-btn.active { background: #d4b898; color: #2c1f12; }
+        .reset-btn { background: none; border: 1px solid #d9caba; padding: 6px 18px; border-radius: 40px; cursor: pointer; font-size: 0.8rem; color: #6b4c3a; }
+        .reset-btn:hover { background: #efe3d4; }
+        .search-info { background: #efe3d4; border-radius: 30px; padding: 0.3rem 1rem; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+        .search-info i { color: #b87c5a; }
+        .terms-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.2rem; margin-top: 1rem; }
+        .term-card { background: #fffefa; border-radius: 1.2rem; padding: 1.2rem; border-left: 4px solid #d4b898; border: 1px solid #ede3d5; transition: all 0.25s ease; }
+        .term-card:hover { transform: translateY(-3px); border-left-color: #b87c5a; }
+        .term-card.search-match { border-left-color: #c97e5a; background: #fffcf5; }
+        .flashcard-container { perspective: 1500px; height: 340px; margin-top: 1rem; }
+        .flashcard { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; cursor: pointer; }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 1.5rem; padding: 2rem; display: flex; flex-direction: column; justify-content: center; background: #fffefa; border: 1px solid #d9caba; }
+        .card-front { transform: rotateY(0deg); }
+        .card-back { transform: rotateY(180deg); background: #fef7ef; }
+        .flashcard-word { font-size: 1.6rem; font-weight: 500; margin-bottom: 1rem; color: #6b4c3a; font-family: 'Cormorant Garamond', serif; }
+        .flashcard-sentence { font-size: 0.85rem; margin-top: 1rem; color: #8b6b55; }
+        .flash-nav { display: flex; justify-content: center; gap: 1rem; margin-top: 1.2rem; }
+        .flash-nav button { background: #d4b898; border: none; padding: 8px 20px; border-radius: 40px; color: #2c1f12; font-weight: 500; cursor: pointer; }
+        .term-word { font-size: 1.2rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; color: #5a3e2e; }
+        .star-icon { color: #d4a373; cursor: pointer; font-size: 1rem; }
+        .star-icon.far { color: #d9caba; }
+        .term-meaning { font-size: 0.95rem; color: #8b6b55; margin: 6px 0; }
+        .sentence { font-size: 0.75rem; background: #faf3e8; padding: 8px; border-radius: 12px; margin: 8px 0; color: #7a5a44; line-height: 1.4; }
+        .btn-speak { background: none; border: none; color: #b87c5a; cursor: pointer; font-size: 0.8rem; }
+        .no-results { text-align: center; padding: 2rem; font-size: 0.9rem; color: #b8a48c; }
+        footer { text-align: center; margin-top: 2rem; font-size: 0.7rem; color: #c4b5a0; }
+        .loading, .error-message { text-align: center; padding: 2rem; color: #a68b70; }
+        .error-message { color: #c97e5a; }
+        .highlight { background: #d4a37366; border-radius: 4px; padding: 0 2px; }
+        @media (max-width: 650px) { .container { padding: 1rem; } }
+    </style>
+</head>
+<body>
+<canvas id="humanitiesCanvas"></canvas>
+<div class="container">
+    <div class="hero">
+        <h1><i class="fas fa-feather-alt"></i> Shirley's Bilingual Humanities <i class="fas fa-book-open"></i></h1>
+        <p>人文思想 · 雙語交匯 | 歷史 · 哲學 · 政治 · 法律 · 倫理 · 教育 | 支援全域搜尋</p>
+        <div class="stats" id="dataStats">📚 等待載入人文詞彙...</div>
+    </div>
+    <div class="search-global">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearchInput" placeholder="全域搜尋詞彙 / 中文 (如: democracy, 正義, 啟蒙)" autocomplete="off">
+        <button onclick="void 0" id="globalSearchBtn">全域搜尋</button>
+        <button onclick="void 0" id="clearSearchBtn" class="search-clear" style="display:none;"><i class="fas fa-times-circle"></i></button>
+    </div>
+    <div class="strands-grid" id="strandsContainer"><div class="loading">📖 正在載入人文詞彙...</div></div>
+    <div class="content-panel">
+        <div class="starred-section">
+            <div class="starred-header"><h3><i class="fas fa-star" style="color: #d4a373;"></i> 我的珍藏</h3><div class="star-badge">點擊星星收藏</div></div>
+            <div id="starredWordsContainer" class="starred-list"></div>
+        </div>
+        <div class="controls-bar">
+            <div class="mode-toggle"><button onclick="void 0" class="mode-btn active" data-mode="grid">卡片瀏覽</button><button onclick="void 0" class="mode-btn" data-mode="flashcard">閃卡溫習</button></div>
+            <button onclick="void 0" id="resetSearchBtn" class="reset-btn"><i class="fas fa-undo-alt"></i> 重置篩選</button>
+        </div>
+        <div id="searchInfoArea"></div>
+        <div id="currentStrandTitle" style="margin-bottom: 1rem; font-size: 0.9rem; color: #b87c5a;"><i class="fas fa-scroll"></i> </div>
+        <div id="dynamicContentArea"></div>
+    </div>
+    <footer>🎧 點擊喇叭聆聽發音 | 閃卡模式點擊翻轉 | 請將此檔案與 humanities.csv 放在同一資料夾 | 搜尋會在所有分類中尋找</footer>
+</div>
+
+<script>
+    let humanitiesData = [];
+    let currentStrand = "";
+    let starredWords = JSON.parse(localStorage.getItem("humanities_starred_v4") || "[]");
+    let searchKeyword = "";
+    let isSearchMode = false;
+    let currentMode = "grid";
+    let flashcardIndex = 0;
+    let filteredTermsCache = [];
+
+    const CSV_PATH = "./humanities.csv";
+
+    // 人文背景動畫
+    function initHumanitiesBackground() {
+        const canvas = document.getElementById("humanitiesCanvas");
+        const ctx = canvas.getContext("2d");
+        let width, height, elements = [];
+        function resize() { width = window.innerWidth; height = window.innerHeight; canvas.width = width; canvas.height = height; }
+        window.addEventListener("resize", resize);
+        resize();
+        const icons = ["📖", "🪶", "✒️", "📜", "🏛️", "⚖️", "💭"];
+        for(let i=0;i<45;i++) {
+            elements.push({ x: Math.random() * width, y: Math.random() * height, size: Math.random() * 18 + 12, vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.08, char: icons[Math.floor(Math.random() * icons.length)], alpha: Math.random() * 0.12 + 0.03 });
+        }
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+            elements.forEach(e => { ctx.font = `${e.size}px "Segoe UI Emoji"`; ctx.fillStyle = `rgba(180, 140, 100, ${e.alpha})`; ctx.fillText(e.char, e.x, e.y); e.x += e.vx; e.y += e.vy; if(e.x < -40) e.x = width + 30; if(e.x > width + 40) e.x = -30; if(e.y < -40) e.y = height + 30; if(e.y > height + 40) e.y = -30; });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    }
+
+    // 讀取 CSV
+    async function loadCSV() {
+        try {
+            console.log("嘗試讀取:", CSV_PATH);
+            const response = await fetch(CSV_PATH);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const csvText = await response.text();
+            parseCSV(csvText);
+        } catch (error) {
+            console.error("載入失敗:", error);
+            document.getElementById("strandsContainer").innerHTML = `<div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i> 無法讀取 humanities.csv<br><br>
+                請確認：<br>
+                1. 已將此 HTML 檔案與 humanities.csv 放在「同一個資料夾」中<br>
+                2. 檔案名稱正確 (humanities.csv)<br>
+                3. 直接使用瀏覽器開啟此 HTML 檔案<br><br>
+                <button onclick="location.reload()" style="background:#d4b898; border:none; padding:8px 20px; border-radius:40px; cursor:pointer;">重新載入</button>
+            </div>`;
+        }
+    }
+
+    function parseCSV(csv) {
+        const lines = csv.split(/\r?\n/);
+        if (lines.length < 2) return;
+        const headers = lines[0].split(',');
+        const subjectIdx = headers.indexOf('subject');
+        const wordIdx = headers.indexOf('word');
+        const posIdx = headers.indexOf('pos');
+        const meaningIdx = headers.indexOf('meaning');
+        const sentenceEIdx = headers.indexOf('sentence e');
+        const sentenceCIdx = headers.indexOf('sentence c');
+        
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+            let row = [], inQuote = false, current = '';
+            for (let ch of line) {
+                if (ch === '"') inQuote = !inQuote;
+                else if (ch === ',' && !inQuote) { row.push(current.trim()); current = ''; }
+                else current += ch;
+            }
+            row.push(current.trim());
+            if (row.length < 6) continue;
+            const term = {
+                subject: row[subjectIdx] || "", word: row[wordIdx] || "", pos: row[posIdx] || "",
+                meaning: row[meaningIdx] || "", sentence_e: row[sentenceEIdx] || "", sentence_c: row[sentenceCIdx] || ""
+            };
+            if (term.word && term.subject) humanitiesData.push(term);
+        }
+        
+        if (humanitiesData.length > 0) {
+            document.getElementById("dataStats").innerHTML = `📚 已載入 ${humanitiesData.length} 個人文詞彙`;
+            const subjects = [...new Set(humanitiesData.map(d => d.subject))];
+            currentStrand = subjects[0];
+            initHumanitiesBackground();
+            renderAll();
+        } else {
+            document.getElementById("strandsContainer").innerHTML = '<div class="error-message">CSV 檔案中沒有找到有效的詞彙資料</div>';
+        }
+    }
+
+    function saveStarred() { localStorage.setItem("humanities_starred_v4", JSON.stringify(starredWords)); }
+    function toggleStar(term) {
+        const exists = starredWords.some(s => s.word === term.word && s.subject === term.subject);
+        if (exists) starredWords = starredWords.filter(s => !(s.word === term.word && s.subject === term.subject));
+        else starredWords.push({ word: term.word, meaning: term.meaning, subject: term.subject });
+        saveStarred(); renderAll();
+    }
+    function speakText(text) { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+    
+    // 全域搜尋函數
+    function getFilteredTerms() {
+        if (isSearchMode && searchKeyword.trim() !== "") {
+            const kw = searchKeyword.trim().toLowerCase();
+            return humanitiesData.filter(t => 
+                t.word.toLowerCase().includes(kw) || 
+                t.meaning.includes(kw) || 
+                t.sentence_c.includes(kw) ||
+                (t.sentence_e && t.sentence_e.toLowerCase().includes(kw))
+            );
+        } else {
+            let terms = humanitiesData.filter(t => t.subject === currentStrand);
+            if (searchKeyword.trim() !== "") {
+                const kw = searchKeyword.trim().toLowerCase();
+                terms = terms.filter(t => 
+                    t.word.toLowerCase().includes(kw) || 
+                    t.meaning.includes(kw) || 
+                    t.sentence_c.includes(kw)
+                );
+            }
+            return terms;
+        }
+    }
+    
+    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])); }
+    
+    // 高亮關鍵字
+    function highlightKeyword(text, keyword) {
+        if (!keyword || !text) return escapeHtml(text);
+        const escapedText = escapeHtml(text);
+        const escapedKeyword = escapeHtml(keyword);
+        const regex = new RegExp(`(${escapedKeyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+        return escapedText.replace(regex, `<span class="highlight">$1</span>`);
+    }
+    
+    function renderGridMode(terms) {
+        if (terms.length === 0) {
+            if (isSearchMode) {
+                return `<div class="no-results">🔍 沒有找到與「${escapeHtml(searchKeyword)}」相關的人文詞彙</div>`;
+            }
+            return `<div class="no-results">📭 在此領域中未找到相關詞彙</div>`;
+        }
+        
+        const kw = isSearchMode ? searchKeyword.trim() : "";
+        
+        return `<div class="terms-container">${terms.map(term => {
+            const isStarred = starredWords.some(s => s.word === term.word && s.subject === term.subject);
+            const displayWord = kw ? highlightKeyword(term.word, kw) : escapeHtml(term.word);
+            const displayMeaning = kw ? highlightKeyword(term.meaning, kw) : escapeHtml(term.meaning);
+            const displaySentenceC = kw ? highlightKeyword(term.sentence_c, kw) : escapeHtml(term.sentence_c);
+            
+            return `<div class="term-card ${kw ? 'search-match' : ''}">
+                <div class="term-word">
+                    <span><strong>${displayWord}</strong> <span style="font-size:0.65rem;">${escapeHtml(term.pos)}</span></span>
+                    <i class="star-icon ${isStarred ? 'fas fa-star' : 'far fa-star'}" data-word="${escapeHtml(term.word)}" data-sub="${escapeHtml(term.subject)}"></i>
+                </div>
+                <div class="term-meaning">${displayMeaning}</div>
+                <div class="sentence">${escapeHtml(term.sentence_e)}<br>${displaySentenceC}</div>
+                <button onclick="void 0" class="btn-speak" data-text="${escapeHtml(term.word)}"><i class="fas fa-volume-up"></i> 聆聽</button>
+                ${isSearchMode ? `<div style="font-size:0.65rem; margin-top:6px; color:#b8a48c;"><i class="fas fa-tag"></i> 來自：${escapeHtml(term.subject)}</div>` : ''}
+            </div>`;}).join('')}</div>`;
+    }
+    
+    function renderFlashcardMode(terms) {
+        if (terms.length === 0) {
+            if (isSearchMode) {
+                return `<div class="no-results">🔍 沒有找到與「${escapeHtml(searchKeyword)}」相關的人文詞彙</div>`;
+            }
+            return `<div class="no-results">暫無詞彙</div>`;
+        }
+        if (flashcardIndex >= terms.length) flashcardIndex = 0;
+        const term = terms[flashcardIndex];
+        return `<div class="flashcard-container">
+            <div class="flashcard" id="activeFlashcard">
+                <div class="card-front">
+                    <div class="flashcard-word">${escapeHtml(term.word)}</div>
+                    <div class="flashcard-sentence">${escapeHtml(term.sentence_e)}</div>
+                    <div class="flashcard-label" style="font-size:0.7rem; margin-top:1rem;">🖱️ 點擊翻轉</div>
+                </div>
+                <div class="card-back">
+                    <div class="flashcard-word">${escapeHtml(term.meaning)}</div>
+                    <div class="flashcard-sentence">${escapeHtml(term.sentence_c)}</div>
+                    <div class="flashcard-label" style="font-size:0.7rem; margin-top:1rem;">📖 中文釋義</div>
+                </div>
+            </div>
+        </div>
+        <div class="flash-nav">
+            <button onclick="void 0" id="prevCardBtn">◀ 上一張</button>
+            <span style="color:#8b6b55;">${flashcardIndex+1} / ${terms.length}</span>
+            <button onclick="void 0" id="nextCardBtn">下一張 ▶</button>
+            <button onclick="void 0" id="speakCardBtn"><i class="fas fa-volume-up"></i> 發音</button>
+        </div>
+        ${isSearchMode ? `<div style="text-align:center; margin-top:0.5rem; font-size:0.7rem; color:#b8a48c;"><i class="fas fa-tag"></i> 當前來自：${escapeHtml(term.subject)}</div>` : ''}`;
+    }
+    
+    function renderSearchInfo() {
+        const area = document.getElementById("searchInfoArea");
+        if (isSearchMode && searchKeyword.trim()) {
+            const filtered = getFilteredTerms();
+            area.innerHTML = `<div class="search-info">
+                <i class="fas fa-search"></i> 全域搜尋「${escapeHtml(searchKeyword)}」找到 ${filtered.length} 筆結果
+                <i class="fas fa-times-circle" id="exitSearchBtn" style="cursor:pointer; margin-left:8px;"></i>
+            </div>`;
+            document.getElementById("exitSearchBtn")?.addEventListener("click", () => { exitSearchMode(); });
+        } else {
+            area.innerHTML = "";
+        }
+    }
+    
+    function exitSearchMode() {
+        isSearchMode = false;
+        searchKeyword = "";
+        document.getElementById("globalSearchInput").value = "";
+        document.getElementById("clearSearchBtn").style.display = "none";
+        flashcardIndex = 0;
+        renderAll();
+    }
+    
+    function performGlobalSearch() {
+        const kw = document.getElementById("globalSearchInput").value.trim();
+        if (kw === "") {
+            exitSearchMode();
+            return;
+        }
+        searchKeyword = kw;
+        isSearchMode = true;
+        flashcardIndex = 0;
+        renderAll();
+        document.getElementById("clearSearchBtn").style.display = "inline-block";
+    }
+    
+    function renderDynamicContent() {
+        const filtered = getFilteredTerms();
+        filteredTermsCache = filtered;
+        const area = document.getElementById("dynamicContentArea");
+        if (currentMode === "grid") { area.innerHTML = renderGridMode(filtered); attachGridEvents(); }
+        else { area.innerHTML = renderFlashcardMode(filtered); attachFlashcardEvents(); }
+    }
+    
+    function attachGridEvents() {
+        document.querySelectorAll('.star-icon').forEach(icon => {
+            icon.addEventListener('click', (e) => { e.stopPropagation();
+                const wordName = icon.getAttribute('data-word'), subj = icon.getAttribute('data-sub');
+                const target = humanitiesData.find(t => t.word === wordName && t.subject === subj);
+                if (target) toggleStar(target);
+            });
+        });
+        document.querySelectorAll('.btn-speak').forEach(btn => {
+            btn.addEventListener('click', (e) => { e.stopPropagation(); const text = btn.getAttribute('data-text'); if(text) speakText(text); });
+        });
+    }
+    
+    function attachFlashcardEvents() {
+        const flashcard = document.getElementById("activeFlashcard");
+        if (flashcard) flashcard.addEventListener("click", () => flashcard.classList.toggle("flipped"));
+        document.getElementById("prevCardBtn")?.addEventListener("click", () => { if (filteredTermsCache.length) { flashcardIndex = (flashcardIndex - 1 + filteredTermsCache.length) % filteredTermsCache.length; renderDynamicContent(); } });
+        document.getElementById("nextCardBtn")?.addEventListener("click", () => { if (filteredTermsCache.length) { flashcardIndex = (flashcardIndex + 1) % filteredTermsCache.length; renderDynamicContent(); } });
+        document.getElementById("speakCardBtn")?.addEventListener("click", () => { if (filteredTermsCache[flashcardIndex]) speakText(filteredTermsCache[flashcardIndex].word); });
+    }
+    
+    function renderStarredList() {
+        const container = document.getElementById("starredWordsContainer");
+        if (starredWords.length === 0) { container.innerHTML = '<div class="empty-star">⭐ 暫無收藏，點擊星星收藏</div>'; return; }
+        container.innerHTML = starredWords.map(s => `<div class="starred-word" data-word="${escapeHtml(s.word)}">${escapeHtml(s.word)} <i class="fas fa-times-circle" data-remove="${escapeHtml(s.word)}"></i></div>`).join('');
+        document.querySelectorAll('.starred-word i').forEach(icon => { icon.addEventListener('click', (e) => { e.stopPropagation(); const w = icon.getAttribute('data-remove'); starredWords = starredWords.filter(s => s.word !== w); saveStarred(); renderAll(); }); });
+        document.querySelectorAll('.starred-word').forEach(el => { el.addEventListener('click', (e) => { if(e.target.tagName === 'I') return; const word = el.getAttribute('data-word'); const found = humanitiesData.find(t => t.word === word); if(found) { 
+            exitSearchMode();
+            currentStrand = found.subject; 
+            searchKeyword = ""; 
+            document.getElementById("globalSearchInput").value = ""; 
+            renderAll(); 
+        } }); });
+    }
+    
+    function renderStrands() {
+        const subjects = [...new Set(humanitiesData.map(d => d.subject))];
+        const container = document.getElementById("strandsContainer");
+        if (subjects.length === 0) return;
+        container.innerHTML = subjects.map(sub => `<button onclick="void 0" class="strand-btn ${currentStrand === sub && !isSearchMode ? 'active' : ''}" data-subject="${escapeHtml(sub)}"><i class="fas fa-scroll"></i> ${escapeHtml(sub)}</button>`).join('');
+        
+        if (isSearchMode) {
+            document.querySelectorAll('.strand-btn').forEach(btn => btn.classList.remove('active'));
+        }
+        
+        document.querySelectorAll('.strand-btn').forEach(btn => { btn.addEventListener('click', () => { 
+            if (isSearchMode) exitSearchMode();
+            currentStrand = btn.getAttribute('data-subject'); 
+            searchKeyword = ""; 
+            flashcardIndex = 0; 
+            document.getElementById("globalSearchInput").value = ""; 
+            renderAll(); 
+        }); });
+    }
+    
+    function renderAll() {
+        if (humanitiesData.length === 0) return;
+        renderStrands(); 
+        renderStarredList(); 
+        renderSearchInfo();
+        renderDynamicContent();
+        
+        if (isSearchMode) {
+            document.getElementById("currentStrandTitle").innerHTML = `<i class="fas fa-search"></i> 全域搜尋結果：所有分類`;
+        } else {
+            document.getElementById("currentStrandTitle").innerHTML = `<i class="fas fa-feather-alt"></i> 當前領域：${currentStrand}`;
+        }
+    }
+    
+    function resetAll() {
+        exitSearchMode();
+        if (humanitiesData.length > 0) {
+            const subjects = [...new Set(humanitiesData.map(d => d.subject))];
+            currentStrand = subjects[0];
+        }
+        flashcardIndex = 0;
+        renderAll();
+    }
+    
+    document.addEventListener("click", (e) => {
+        if (e.target.closest(".mode-btn")) {
+            const btn = e.target.closest(".mode-btn");
+            const mode = btn.getAttribute("data-mode");
+            if (mode) { currentMode = mode; document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); flashcardIndex = 0; renderDynamicContent(); }
+        }
+    });
+    
+    document.getElementById("globalSearchBtn").addEventListener("click", () => { performGlobalSearch(); });
+    document.getElementById("globalSearchInput").addEventListener("keyup", (e) => { if(e.key === "Enter") { performGlobalSearch(); } });
+    document.getElementById("clearSearchBtn")?.addEventListener("click", () => { exitSearchMode(); });
+    document.getElementById("resetSearchBtn").addEventListener("click", () => { resetAll(); });
+    
+    loadCSV();
+</script>
+</body>
+</html>
+
